@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Glucose Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#040a1a; --panel:#0c1626; --panel2:#101d31; --ink:#ebf3fb; --strong:#f4f8fc;
+    --muted:#98adbf; --faint:#7d94ab; --line:rgba(116,144,172,.22); --accent:#12a4d4;
+    --green:#1bc471; --red:#f0506e; --orange:#f08a3c; --sky:#38bdf8; --blue:#2563eb;
+  }
+  html{background:var(--bg)}
+  body{margin:0;color:var(--ink);font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:radial-gradient(900px 500px at 85% -5%,rgba(18,164,212,.20),transparent 60%),
+               radial-gradient(700px 420px at -10% 30%,rgba(27,196,113,.10),transparent 60%),
+               linear-gradient(180deg,#061126,#040a1a 40%,#040d20);
+    background-attachment:fixed;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  .wrap{max-width:1060px;margin:0 auto;padding:22px 16px 34px}
+  h1{font-family:"Plus Jakarta Sans","Inter",sans-serif;font-size:clamp(30px,6vw,44px);margin:0;letter-spacing:-.02em;color:var(--strong)}
+  .sub{color:var(--muted);margin:8px 0 0;line-height:1.5;max-width:720px}
+  .demo-badge{display:inline-flex;align-items:center;gap:8px;line-height:1.35;max-width:100%;margin-top:14px;padding:8px 14px;border-radius:999px;
+    background:#f08a3c;color:#14100a;font-weight:800;font-size:13px}
+  .demo-badge .dot{flex:none;width:9px;height:9px;border-radius:50%;background:#14100a}
+  .g-toggle{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 14px}
+  .g-toggle button{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:#cfe3f5;font:inherit;font-weight:700;cursor:pointer}
+  .g-toggle button.active{background:var(--accent);border-color:var(--accent);color:#04121c}
+  .g-toggle button:focus-visible,.day-btn:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+  .g-pills{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+  .bp-pill{border-radius:16px;padding:14px;color:#0b1220;min-width:0}
+  .bp-pill-tag{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+  .bp-pill-value{font-family:"Plus Jakarta Sans",sans-serif;font-size:clamp(24px,4.5vw,34px);font-weight:800;line-height:1.15;margin-top:2px}
+  .bp-pill-unit{font-size:14px;font-weight:700}
+  .bp-pill-meta{font-size:12px;font-weight:600;opacity:.75;line-height:1.35}
+  .g-p-avg{background:#7dd3fc}.g-p-gmi{background:#c4b5fd}.g-p-tir{background:#7fe3b2}
+  .g-p-cv{background:#ffb073}.g-p-wear{background:#ff9db0}
+  .g-card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 14px 28px rgba(0,0,0,.34)}
+  .g-head{font-family:"Plus Jakarta Sans",sans-serif;font-size:19px;font-weight:800;color:var(--strong);margin-bottom:14px}
+  .bp-method{color:var(--muted);font-size:13px;line-height:1.55;margin-top:12px}
+  .bp-method b{color:var(--ink)}
+  .tir-bar{display:flex;height:26px;border-radius:9px;overflow:hidden;margin-bottom:12px}
+  .tir-seg{min-width:0}
+  .tir-pills{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .tir-pill{border-radius:14px;padding:12px;color:#0b1220;min-width:0}
+  .tir-pill-tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;opacity:.8;line-height:1.3}
+  .tir-pill-val{font-family:"Plus Jakarta Sans",sans-serif;font-size:28px;font-weight:800;line-height:1.2}
+  .tir-pill-meta{font-size:12px;font-weight:600;opacity:.75}
+  .g-svg{width:100%;height:auto;display:block}
+  .svg-lab{fill:#98adbf;font-size:13px;font-family:"Inter",sans-serif}
+  .svg-note{fill:#7d94ab;font-size:12.5px;font-family:"Inter",sans-serif}
+  .day-controls{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+  .day-btn{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid rgba(56,189,248,.45);
+    background:rgba(56,189,248,.12);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;flex:none}
+  .day-btn:disabled{opacity:.35;cursor:default}
+  select{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--ink);font:inherit;font-weight:600;padding:10px 12px}
+  .day-meta{color:var(--muted);font-size:14px;margin-top:10px;line-height:1.6}
+  .day-meta b{color:var(--ink)}
+  .readout{min-height:24px;color:var(--sky);font-weight:700;font-size:14px;margin-top:6px}
+  .hm-wrap{display:grid;gap:3px}
+  .hm-row{display:grid;grid-template-columns:52px repeat(24,1fr);gap:3px;align-items:center}
+  .hm-date{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .hm-cell{height:15px;border-radius:3px;border:0;padding:0;cursor:pointer;min-width:0}
+  .hm-cell:focus-visible{outline:2px solid #fff;outline-offset:1px}
+  .hm-hours{display:grid;grid-template-columns:52px repeat(24,1fr);gap:3px;margin-bottom:5px}
+  .hm-hours span{font-size:10px;color:var(--faint);text-align:center}
+  .hm-key{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 2px 0 8px}
+  .dawn-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .g-p-night{background:#a5b4fc}.g-p-morn{background:#ffb073}.g-p-safe{background:#7fe3b2}
+  .g-p-fast{background:#ffb073}.g-p-long{background:#7dd3fc}.g-p-total{background:#7fe3b2}
+  .bar-row{display:grid;grid-template-columns:110px 1fr 92px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+  .bar-track{height:14px;border-radius:7px;background:rgba(255,255,255,.07);overflow:hidden}
+  .bar-fill{height:100%;border-radius:7px}
+  .bar-val{font-weight:700;text-align:right}
+  .nav-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 4px}
+  .nav-tabs button{min-height:48px;padding:12px 22px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:#cfe3f5;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+  .nav-tabs button.active{background:var(--accent);border-color:var(--accent);color:#04121c}
+  .nav-tabs button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+  .bp-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .bp-sys{background:#7fe3b2}.bp-dia{background:#7dd3fc}.bp-pulse{background:#ff9db0}.bp-cat{background:#c4b5fd}
+  .cmp-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .cmp-cur{background:#7fe3b2}.cmp-prev{background:#7dd3fc}.cmp-early{background:#ffb073}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:10px 8px;border-bottom:1px solid var(--line)}
+  td{padding:10px 8px;border-bottom:1px solid rgba(116,144,172,.14);font-weight:600}
+  td.num{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:16px}
+  .cat-chip{display:inline-block;padding:4px 10px;border-radius:999px;color:#0b1220;font-size:12px;font-weight:800;white-space:nowrap}
+  .chart-btn{display:block;width:100%;background:none;border:0;padding:0;cursor:zoom-in;text-align:left}
+  .chart-btn:focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:12px}
+  .enlarge-hint{color:var(--sky);font-weight:700;font-size:13px;margin-top:8px}
+  .overlay{position:fixed;inset:0;background:rgba(2,6,16,.94);z-index:50;display:none;
+    align-items:center;justify-content:center;padding:18px;
+    padding-bottom:max(18px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .overlay.open{display:flex}
+  .overlay-box{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:18px;padding:20px;width:min(1100px,100%);max-height:92vh;overflow:auto}
+  .overlay-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+  .overlay-title{font-family:"Plus Jakarta Sans",sans-serif;font-size:20px;font-weight:800;color:var(--strong)}
+  .overlay-close{min-height:44px;min-width:44px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.06);color:var(--ink);font-size:18px;cursor:pointer;flex:none}
+  @media (max-width:760px){.bp-pills{grid-template-columns:repeat(2,1fr)}.cmp-row{grid-template-columns:1fr}
+    th:nth-child(5),td:nth-child(5){display:none}}
+  footer{color:var(--faint);font-size:13px;line-height:1.6;margin-top:20px}
+  @media (max-width:760px){
+    .g-pills{grid-template-columns:repeat(2,1fr)}
+    .g-pills .bp-pill:last-child{grid-column:span 2}
+    .tir-pills{grid-template-columns:repeat(2,1fr)}
+    .tir-pills .tir-pill:nth-child(3){grid-column:span 2}
+    .dawn-row{grid-template-columns:1fr}
+    .hm-row,.hm-hours{grid-template-columns:44px repeat(24,1fr);gap:2px}
+    .hm-cell{height:13px}
+    .bar-row{grid-template-columns:88px 1fr 78px}
+    .svg-note{display:none}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Glucose</h1>
+  <p class="sub">Full CGM analysis — time in range, daily pattern (AGP), day explorer with insulin and meal markers, and an hour-by-day heatmap.</p>
+  <div class="demo-badge" role="note"><span class="dot"></span>DEMO · Sample data only — no sync, no refresh. The owner updates this page manually.</div>
+
+  <nav class="nav-tabs" aria-label="Demo sections">
+    <button type="button" id="tab-glucose" class="active" aria-pressed="true">Glucose</button>
+    <button type="button" id="tab-bp" aria-pressed="false">Blood Pressure</button>
+  </nav>
+
+  <div id="view-glucose">
+
+  <div class="g-toggle" role="group" aria-label="Time window">
+    <button type="button" data-win="14">Last 14 days</button>
+    <button type="button" data-win="30" class="active">Last 30 days</button>
+    <button type="button" data-win="90">Last 90 days</button>
+  </div>
+
+  <section id="g-stats" aria-label="Glucose summary"></section>
+  <section id="g-tir" aria-label="Time in range"></section>
+  <section id="g-agp" aria-label="Ambulatory glucose profile"></section>
+  <section id="g-insights" aria-label="Insights"></section>
+
+  <section class="g-card" aria-label="Day explorer">
+    <div class="g-head">Day Explorer</div>
+    <div class="day-controls">
+      <button type="button" id="day-prev" class="day-btn">‹ Prev</button>
+      <select id="day-select" aria-label="Choose a day"></select>
+      <button type="button" id="day-next" class="day-btn">Next ›</button>
+    </div>
+    <div id="g-day-chart"></div>
+    <div class="readout" id="day-readout" aria-live="polite">Tap or move across the trace to read a value.</div>
+    <div id="g-day-stats"></div>
+    <div class="bp-method">One full day of readings every five minutes. Orange triangles mark insulin doses, green diamonds mark logged meals — tap a marker for the detail.</div>
+  </section>
+
+  <section id="g-heat" aria-label="Hour by day heatmap"></section>
+
+  </div>
+
+  <div id="view-bp" hidden>
+    <div class="g-toggle" role="group" aria-label="Blood pressure period" style="margin-top:18px">
+      <button type="button" data-bpwin="7">Last 7 days</button>
+      <button type="button" data-bpwin="30" class="active">Last 30 days</button>
+      <button type="button" data-bpwin="90">Last 90 days</button>
+    </div>
+    <section id="bp-latest" aria-label="Latest blood pressure"></section>
+    <section class="g-card" aria-label="Blood pressure chart">
+      <div class="g-head" id="bp-chart-head">Blood Pressure · last 30 days</div>
+      <button type="button" class="chart-btn" id="bp-chart-btn" aria-label="Enlarge blood pressure chart">
+        <span id="bp-chart"></span>
+      </button>
+      <div class="enlarge-hint">Tap the chart to enlarge it full-screen.</div>
+      <div class="bp-method">Green = systolic (SYS), sky = diastolic (DIA). Dashed lines mark 120 and 80. Each point is one sample reading, morning and evening.</div>
+    </section>
+    <section id="bp-compare" aria-label="Period comparison"></section>
+    <section class="g-card" aria-label="Recent readings">
+      <div class="g-head">Recent Readings</div>
+      <div id="bp-table"></div>
+      <div class="bp-method">Sample readings only, in a normal range — the newest twelve, newest first.</div>
+    </section>
+  </div>
+
+  <div class="overlay" id="bp-overlay" role="dialog" aria-modal="true" aria-label="Blood pressure chart enlarged">
+    <div class="overlay-box">
+      <div class="overlay-head">
+        <div class="overlay-title" id="bp-overlay-title">Blood Pressure</div>
+        <button type="button" class="overlay-close" id="bp-overlay-close" aria-label="Close enlarged chart">✕</button>
+      </div>
+      <div id="bp-overlay-chart"></div>
+      <div class="bp-method">Green = systolic (SYS), sky = diastolic (DIA). Tap outside, press ✕, or press Esc to close.</div>
+    </div>
+  </div>
+
+  <footer>Sample readings generated for this demo — not anyone's real health data. In the real page this same layout is fed by a Dexcom export: window stats, time in range, AGP, day explorer and heatmap all recompute from the readings.</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- deterministic sample data (seeded, same for every visitor) ---------- */
+  var seed = 20261220;
+  function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+  function gauss(){ return (rnd() + rnd() + rnd() - 1.5) / 1.5; } // approx -1..1
+
+  var DAYS = 90, STEP = 5; // minutes
+  var today = new Date(); today.setHours(0,0,0,0);
+  var days = []; // {date, label, pts:[{m,v}], ins:[[m,u,kind]], meals:[[m,g]]}
+
+  function mealSpike(m, start, peak, width){
+    var d = (m - start) / width;
+    return d < -0.4 ? 0 : peak * Math.exp(-Math.pow(d - 0.9, 2) / 1.1);
+  }
+
+  for (var di = DAYS - 1; di >= 0; di--){
+    var date = new Date(today.getTime() - di * 86400000);
+    var progress = (DAYS - di) / DAYS;              // gentle improvement over time
+    var base = 118 - 14 * progress + gauss() * 9;   // fasting baseline drifts down
+    var weekend = (date.getDay() === 0 || date.getDay() === 6);
+    var meals = [
+      [7*60+30 + Math.round(gauss()*25), 38 + Math.round(rnd()*22)],
+      [12*60+45 + Math.round(gauss()*30), 52 + Math.round(rnd()*30)],
+      [19*60 + Math.round(gauss()*35), 58 + Math.round(rnd()*34)]
+    ];
+    if (weekend && rnd() > 0.45) meals.push([15*60+30, 30 + Math.round(rnd()*25)]);
+    var ins = meals.map(function(m){ return [m[0] - 10, Math.round(m[1] / 9 * 2) / 2, "fast-acting"]; });
+    ins.push([22*60+15, 18, "long-acting"]);
+    var pts = [], drift = 0;
+    for (var m = 0; m < 1440; m += STEP){
+      drift = drift * 0.92 + gauss() * 3.2;
+      var v = base + drift;
+      v += 16 * Math.exp(-Math.pow((m - 480) / 95, 2));        // dawn rise ~8 AM
+      v -= 9 * Math.exp(-Math.pow((m - 210) / 110, 2));        // overnight dip ~3:30 AM
+      meals.forEach(function(meal){ v += mealSpike(m, meal[0], meal[1] * (1.62 - 0.42 * progress), 62); });
+      if (rnd() > 0.012) pts.push({ m: m, v: Math.max(48, Math.min(332, Math.round(v))) }); // sensor gaps
+    }
+    days.push({ date: date, pts: pts, ins: ins, meals: meals });
+  }
+
+  /* ---------- helpers ---------- */
+  var $ = function(id){ return document.getElementById(id); };
+  var fmtDs = function(d){ return d.toLocaleDateString("en-US",{month:"short",day:"numeric"}); };
+  var fmtFull = function(d){ return d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}); };
+  var fmtTime = function(m){
+    var h = Math.floor(m/60), mm = m%60, ap = h >= 12 ? "PM" : "AM";
+    h = h % 12; if (h === 0) h = 12;
+    return h + ":" + (mm < 10 ? "0" : "") + mm + " " + ap;
+  };
+  function windowDays(w){ return days.slice(-w); }
+  function allPts(w){
+    var out = [];
+    windowDays(w).forEach(function(d){ d.pts.forEach(function(p){ out.push(p.v); }); });
+    return out;
+  }
+  function mean(a){ return a.reduce(function(s,x){return s+x;},0) / a.length; }
+  function pct(a, fn){ return Math.round(1000 * a.filter(fn).length / a.length) / 10; }
+
+  var curWin = 30, curDayIdx = days.length - 1;
+
+  /* ---------- stats pills ---------- */
+  function renderStats(){
+    var vals = allPts(curWin), avg = mean(vals);
+    var sd = Math.sqrt(mean(vals.map(function(v){ return Math.pow(v-avg,2); })));
+    var tir = pct(vals, function(v){ return v >= 70 && v <= 180; });
+    var wear = Math.round(1000 * vals.length / (curWin * 288)) / 10;
+    var pill = function(cls, tag, val, unit, meta){
+      return '<div class="bp-pill ' + cls + '"><div class="bp-pill-tag">' + tag + '</div>' +
+        '<div class="bp-pill-value">' + val + ' <span class="bp-pill-unit">' + unit + '</span></div>' +
+        '<div class="bp-pill-meta">' + meta + '</div></div>';
+    };
+    $("g-stats").innerHTML = '<div class="g-pills">' +
+      pill("g-p-avg","Average glucose", Math.round(avg), "mg/dL", fmtDs(days[days.length-1].date) + " window · " + curWin + " days") +
+      pill("g-p-gmi","GMI · est. A1c", (3.31 + 0.02392 * avg).toFixed(1) + "%", "", "from average glucose") +
+      pill("g-p-tir","Time in range", tir + "%", "", "70–180 mg/dL") +
+      pill("g-p-cv","Variability · CV", Math.round(1000 * sd / avg) / 10 + "%", "", "target ≤ 36%") +
+      pill("g-p-wear","Sensor wear", wear + "%", "", vals.length.toLocaleString("en-US") + " readings") +
+      "</div>";
+  }
+
+  /* ---------- time in range ---------- */
+  function renderTIR(){
+    var vals = allPts(curWin);
+    var bands = [
+      ["Very low","<54","#2563eb", function(v){return v < 54;}],
+      ["Low","54–69","#38bdf8", function(v){return v >= 54 && v < 70;}],
+      ["In range","70–180","#22c55e", function(v){return v >= 70 && v <= 180;}],
+      ["High","181–250","#f08a3c", function(v){return v > 180 && v <= 250;}],
+      ["Very high",">250","#ef4444", function(v){return v > 250;}]
+    ].map(function(b){ return {label:b[0], range:b[1], color:b[2], p:pct(vals,b[3])}; });
+    var bar = bands.map(function(b){
+      return '<div class="tir-seg" style="width:' + b.p + '%;background:' + b.color + '" title="' + b.label + " " + b.p + '%"></div>';
+    }).join("");
+    var pills = bands.map(function(b){
+      return '<div class="tir-pill" style="background:' + b.color + '"><div class="tir-pill-tag">' + b.label + " · " + b.range +
+        '</div><div class="tir-pill-val">' + b.p + '%</div><div class="tir-pill-meta">' + (b.p * 24 / 100).toFixed(1) + " h/day</div></div>";
+    }).join("");
+    $("g-tir").innerHTML = '<div class="g-card"><div class="g-head">Time in Range · last ' + curWin + ' days</div>' +
+      '<div class="tir-bar">' + bar + '</div><div class="tir-pills">' + pills + "</div>" +
+      '<div class="bp-method">Share of readings in each band. The usual goal is more than 70% of the day in range, with under 4% below 70.</div></div>';
+  }
+
+  /* ---------- shared SVG frame ---------- */
+  var W = 1000, H = 340, PL = 46, PR = 12, PT = 26, PB = 32;
+  var xOf = function(m){ return PL + (m / 1440) * (W - PL - PR); };
+  var yOf = function(v, max){ return PT + (1 - (v - 40) / (max - 40)) * (H - PT - PB); };
+  function frame(max, label){
+    var g = '<rect x="' + PL + '" y="' + yOf(180,max) + '" width="' + (W-PL-PR) + '" height="' + (yOf(70,max)-yOf(180,max)) + '" fill="rgba(34,197,94,.12)"/>';
+    [40,70,120,180,250,max].filter(function(v,i,a){ return a.indexOf(v)===i && v<=max; }).forEach(function(v){
+      g += '<line x1="' + PL + '" y1="' + yOf(v,max) + '" x2="' + (W-PR) + '" y2="' + yOf(v,max) +
+        '" stroke="rgba(149,177,199,' + (v===70||v===180 ? ".55" : ".20") + ')" stroke-width="1"/>' +
+        '<text x="' + (PL-7) + '" y="' + (yOf(v,max)+4) + '" text-anchor="end" class="svg-lab">' + v + "</text>";
+    });
+    [[0,"12a"],[360,"6a"],[720,"12p"],[1080,"6p"],[1440,"12a"]].forEach(function(t){
+      g += '<text x="' + xOf(t[0]) + '" y="' + (H-8) + '" text-anchor="middle" class="svg-lab">' + t[1] + "</text>";
+    });
+    return '<svg viewBox="0 0 ' + W + " " + H + '" class="g-svg" role="img" aria-label="' + label + '">' + g;
+  }
+  var ptsAttr = function(arr){ return arr.map(function(p){ return p[0].toFixed(1)+","+p[1].toFixed(1); }).join(" "); };
+
+  /* ---------- AGP ---------- */
+  function renderAGP(){
+    var bins = [];
+    for (var b = 0; b < 48; b++){
+      var vals = [];
+      windowDays(curWin).forEach(function(d){
+        d.pts.forEach(function(p){ if (Math.floor(p.m/30) === b) vals.push(p.v); });
+      });
+      vals.sort(function(a,c){ return a-c; });
+      var q = function(f){ return vals[Math.min(vals.length-1, Math.floor(f*vals.length))]; };
+      bins.push({ m: b*30+15, p10:q(.10), p25:q(.25), med:q(.50), p75:q(.75), p90:q(.90) });
+    }
+    var max = 300;
+    var band = function(lo, hi, fill){
+      var top = bins.map(function(x){ return [xOf(x.m), yOf(x[hi],max)]; });
+      var bot = bins.slice().reverse().map(function(x){ return [xOf(x.m), yOf(x[lo],max)]; });
+      return '<polygon points="' + ptsAttr(top.concat(bot)) + '" fill="' + fill + '"/>';
+    };
+    var s = frame(max, "Ambulatory glucose profile, last " + curWin + " days");
+    s += band("p10","p90","rgba(56,189,248,.16)") + band("p25","p75","rgba(56,189,248,.34)");
+    s += '<polyline points="' + ptsAttr(bins.map(function(x){ return [xOf(x.m), yOf(x.med,max)]; })) +
+      '" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/>';
+    s += '<text x="' + (W-PR) + '" y="16" text-anchor="end" class="svg-note">median · inner band 25–75% · outer 10–90% · green = target 70–180</text></svg>';
+    $("g-agp").innerHTML = '<div class="g-card"><div class="g-head">Daily Pattern (AGP) · last ' + curWin + " days</div>" + s +
+      '<div class="bp-method">Every day in the window folded into one 24-hour picture. A narrow band means the day repeats itself; where the band bulges up is where meals push glucose highest.</div></div>';
+  }
+
+  /* ---------- insights: parts of day, overnight, insulin ---------- */
+  function renderInsights(){
+    var blocks = [["Overnight · 12–6a",0,360],["Morning · 6a–12p",360,720],["Afternoon · 12–6p",720,1080],["Evening · 6p–12a",1080,1440]];
+    var rows = blocks.map(function(b){
+      var vals = [];
+      windowDays(curWin).forEach(function(d){ d.pts.forEach(function(p){ if (p.m>=b[1] && p.m<b[2]) vals.push(p.v); }); });
+      var a = Math.round(mean(vals)), high = pct(vals, function(v){ return v > 180; });
+      var color = a <= 140 ? "#22c55e" : a <= 180 ? "#84cc16" : "#f08a3c";
+      return '<div class="bar-row"><span>' + b[0] + '</span><div class="bar-track"><div class="bar-fill" style="width:' +
+        Math.min(100, a/2.2) + '%;background:' + color + '"></div></div><span class="bar-val">avg ' + a + "</span></div>" +
+        '<div class="bp-method" style="margin:-4px 0 6px 120px">' + high + "% of readings above 180</div>";
+    }).join("");
+
+    var night = [], lows = allPts(curWin);
+    windowDays(curWin).forEach(function(d){ d.pts.forEach(function(p){ if (p.m>=120 && p.m<300) night.push(p.v); }); });
+    night.sort(function(a,b){ return a-b; });
+    var nadir = night[Math.floor(night.length*0.05)];
+    var morn = [];
+    windowDays(curWin).forEach(function(d){ d.pts.forEach(function(p){ if (p.m>=420 && p.m<540) morn.push(p.v); }); });
+
+    var fast = 0, long = 0;
+    windowDays(curWin).forEach(function(d){ d.ins.forEach(function(i){ if (i[2]==="long-acting") long+=i[1]; else fast+=i[1]; }); });
+    fast /= curWin; long /= curWin;
+
+    var pill = function(cls, tag, val, unit, meta){
+      return '<div class="bp-pill ' + cls + '"><div class="bp-pill-tag">' + tag + '</div><div class="bp-pill-value">' +
+        val + ' <span class="bp-pill-unit">' + unit + '</span></div><div class="bp-pill-meta">' + meta + "</div></div>";
+    };
+    $("g-insights").innerHTML =
+      '<div class="g-card"><div class="g-head">Where the Highs Live · parts of the day</div>' + rows + "</div>" +
+      '<div class="g-card"><div class="g-head">Overnight &amp; Morning</div><div class="dawn-row">' +
+        pill("g-p-night","Overnight low · 2–5 AM", nadir, "mg/dL", "typical lowest point") +
+        pill("g-p-morn","Morning · 7–9 AM", Math.round(mean(morn)), "mg/dL", "the dawn rise, before breakfast") +
+        pill("g-p-safe","Below 70", pct(lows,function(v){return v<70;}) + "%", "", "of all readings in window") +
+      "</div></div>" +
+      '<div class="g-card"><div class="g-head">Insulin · daily average, last ' + curWin + ' days</div><div class="dawn-row">' +
+        pill("g-p-fast","Fast-acting", fast.toFixed(1), "u/day", "meals + corrections") +
+        pill("g-p-long","Long-acting", long.toFixed(1), "u/day", "background basal") +
+        pill("g-p-total","Total", (fast+long).toFixed(1), "u/day", "from the sample log") +
+      "</div></div>";
+  }
+
+  /* ---------- day explorer ---------- */
+  function renderDay(){
+    var d = days[curDayIdx], max = 350;
+    var s = frame(max, "Glucose trace for " + fmtFull(d.date));
+    s += '<polyline points="' + ptsAttr(d.pts.map(function(p){ return [xOf(p.m), yOf(p.v,max)]; })) +
+      '" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round"/>';
+    d.ins.forEach(function(i){
+      var x = xOf(i[0]);
+      s += '<path d="M ' + x + " " + (PT-16) + " l 7 11 h -14 z\" fill=\"#f08a3c\" data-marker=\"Insulin " +
+        i[1] + "u " + i[2] + " at " + fmtTime(i[0]) + '"><title>Insulin ' + i[1] + "u " + i[2] + " at " + fmtTime(i[0]) + "</title></path>";
+    });
+    d.meals.forEach(function(m){
+      var x = xOf(m[0]);
+      s += '<path d="M ' + x + " " + (PT-14) + " l 7 7 l -7 7 l -7 -7 z\" fill=\"#22c55e\" data-marker=\"Meal " +
+        m[1] + " g carbs at " + fmtTime(m[0]) + '"><title>Meal ' + m[1] + " g carbs at " + fmtTime(m[0]) + "</title></path>";
+    });
+    s += '<circle id="day-dot" r="6" fill="#fff" stroke="#38bdf8" stroke-width="3" style="display:none"/>';
+    s += '<text x="' + (W-PR) + '" y="16" text-anchor="end" class="svg-note">▼ insulin · ◆ meal</text></svg>';
+    $("g-day-chart").innerHTML = s;
+
+    var vals = d.pts.map(function(p){ return p.v; });
+    var insTotal = d.ins.reduce(function(a,i){ return a+i[1]; },0);
+    var carbs = d.meals.reduce(function(a,m){ return a+m[1]; },0);
+    $("g-day-stats").innerHTML = '<div class="day-meta"><b>' + fmtFull(d.date) + "</b> · Average <b>" + Math.round(mean(vals)) +
+      "</b> mg/dL · in range <b>" + pct(vals,function(v){return v>=70&&v<=180;}) + "%</b> · low–high <b>" +
+      Math.min.apply(null,vals) + "–" + Math.max.apply(null,vals) + "</b> · insulin <b>" + insTotal.toFixed(1) +
+      " u</b> · carbs logged <b>" + carbs + " g</b> · " + vals.length + " readings</div>";
+    $("day-readout").textContent = "Tap or move across the trace to read a value.";
+    $("day-select").value = String(curDayIdx);
+    $("day-prev").disabled = curDayIdx === 0;
+    $("day-next").disabled = curDayIdx === days.length - 1;
+
+    var svg = $("g-day-chart").querySelector("svg"), dot = $("day-dot");
+    function readAt(evt){
+      var r = svg.getBoundingClientRect();
+      var clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      var m = ((clientX - r.left) / r.width * W - PL) / (W - PL - PR) * 1440;
+      var best = null;
+      d.pts.forEach(function(p){ if (!best || Math.abs(p.m-m) < Math.abs(best.m-m)) best = p; });
+      if (!best) return;
+      dot.setAttribute("cx", xOf(best.m)); dot.setAttribute("cy", yOf(best.v, max));
+      dot.style.display = "";
+      $("day-readout").textContent = fmtTime(best.m) + " — " + best.v + " mg/dL" +
+        (best.v < 70 ? " · low" : best.v > 180 ? " · high" : " · in range");
+    }
+    svg.addEventListener("pointermove", readAt);
+    svg.addEventListener("pointerdown", readAt);
+    svg.querySelectorAll("[data-marker]").forEach(function(el){
+      el.style.cursor = "pointer";
+      el.addEventListener("pointerdown", function(e){
+        e.stopPropagation();
+        $("day-readout").textContent = el.getAttribute("data-marker");
+      });
+    });
+  }
+
+  /* ---------- heatmap (last 31 days) ---------- */
+  function renderHeat(){
+    var color = function(v){ return v===null ? "rgba(148,177,199,.08)" : v<54 ? "#1d4ed8" : v<70 ? "#38bdf8" :
+      v<=140 ? "#22c55e" : v<=180 ? "#84cc16" : v<=250 ? "#f08a3c" : "#ef4444"; };
+    var recent = days.slice(-30).reverse();
+    var hours = '<div class="hm-hours"><span></span>' +
+      Array.from({length:24}, function(_,h){ return "<span>" + (h%6===0 ? (h===0?"12a":h===6?"6a":h===12?"12p":"6p") : "") + "</span>"; }).join("") + "</div>";
+    var rows = recent.map(function(d){
+      var cells = "";
+      for (var h = 0; h < 24; h++){
+        var vals = d.pts.filter(function(p){ return Math.floor(p.m/60)===h; }).map(function(p){ return p.v; });
+        var v = vals.length ? Math.round(mean(vals)) : null;
+        var label = fmtDs(d.date) + ", " + fmtTime(h*60) + " — " + (v===null ? "no data" : "avg " + v + " mg/dL");
+        cells += '<button type="button" class="hm-cell" style="background:' + color(v) + '" title="' + label +
+          '" aria-label="' + label + '" data-label="' + label + '"></button>';
+      }
+      return '<div class="hm-row"><span class="hm-date">' + fmtDs(d.date) + "</span>" + cells + "</div>";
+    }).join("");
+    $("g-heat").innerHTML = '<div class="g-card"><div class="g-head">Every Day × Hour · last 30 days</div>' + hours +
+      '<div class="hm-wrap">' + rows + '</div><div class="readout" id="heat-readout" aria-live="polite">Tap any cell for its hour.</div>' +
+      '<div class="bp-method">Each cell is one hour\'s average.' +
+      '<span class="hm-key" style="background:#1d4ed8"></span>&lt;54' +
+      '<span class="hm-key" style="background:#38bdf8"></span>54–69' +
+      '<span class="hm-key" style="background:#22c55e"></span>70–140' +
+      '<span class="hm-key" style="background:#84cc16"></span>141–180' +
+      '<span class="hm-key" style="background:#f08a3c"></span>181–250' +
+      '<span class="hm-key" style="background:#ef4444"></span>&gt;250</div></div>';
+    $("g-heat").querySelectorAll(".hm-cell").forEach(function(c){
+      c.addEventListener("click", function(){ $("heat-readout").textContent = c.getAttribute("data-label"); });
+    });
+  }
+
+  /* ---------- wiring ---------- */
+  function renderWindow(){ renderStats(); renderTIR(); renderAGP(); renderInsights(); }
+  document.querySelectorAll(".g-toggle button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll(".g-toggle button").forEach(function(b){ b.classList.remove("active"); });
+      btn.classList.add("active");
+      curWin = Number(btn.getAttribute("data-win"));
+      renderWindow();
+    });
+  });
+  var sel = $("day-select");
+  days.forEach(function(d, i){
+    var o = document.createElement("option");
+    o.value = String(i); o.textContent = fmtFull(d.date);
+    sel.appendChild(o);
+  });
+  sel.addEventListener("change", function(){ curDayIdx = Number(sel.value); renderDay(); });
+  $("day-prev").addEventListener("click", function(){ if (curDayIdx > 0){ curDayIdx--; renderDay(); } });
+  $("day-next").addEventListener("click", function(){ if (curDayIdx < days.length-1){ curDayIdx++; renderDay(); } });
+
+  /* ---------- blood pressure (sample data) ---------- */
+  var bpReadings = [];
+  for (var bi = 89; bi >= 0; bi--){
+    var bdate = new Date(today.getTime() - bi * 86400000);
+    var bprog = (90 - bi) / 90;
+    [[7,45,"Morning"],[20,30,"Evening"]].forEach(function(t){
+      var sys = Math.round(126 - 8 * bprog + (t[2] === "Evening" ? 3 : 0) + gauss() * 6);
+      var dia = Math.round(79 - 5 * bprog + (t[2] === "Evening" ? 2 : 0) + gauss() * 4);
+      var pulse = Math.round(71 - 4 * bprog + gauss() * 4);
+      var when = new Date(bdate); when.setHours(t[0], t[1], 0, 0);
+      bpReadings.push({ when: when, label: t[2], sys: sys, dia: dia, pulse: pulse });
+    });
+  }
+  var bpWin = 30;
+  function bpCategory(sys, dia){
+    if (sys >= 140 || dia >= 90) return ["Stage 2", "#ff9db0"];
+    if (sys >= 130 || dia >= 80) return ["Stage 1", "#ffb073"];
+    if (sys >= 120) return ["Elevated", "#7dd3fc"];
+    return ["Normal", "#7fe3b2"];
+  }
+  function bpWindow(w){
+    var cutoff = today.getTime() - (w - 1) * 86400000;
+    return bpReadings.filter(function(r){ return r.when.getTime() >= cutoff; });
+  }
+  function bpPill(cls, tag, val, unit, meta){
+    return '<div class="bp-pill ' + cls + '"><div class="bp-pill-tag">' + tag + '</div><div class="bp-pill-value">' +
+      val + ' <span class="bp-pill-unit">' + unit + '</span></div><div class="bp-pill-meta">' + meta + "</div></div>";
+  }
+  function bpChartSVG(w, big){
+    var rows = bpWindow(w);
+    var wpx = 1000, hpx = big ? 520 : 340, pl = 46, pr = 14, pt = 24, pb = 34;
+    var lo = 55, hi = 155;
+    var X = function(i){ return pl + (rows.length === 1 ? 0.5 : i / (rows.length - 1)) * (wpx - pl - pr); };
+    var Y = function(v){ return pt + (1 - (v - lo) / (hi - lo)) * (hpx - pt - pb); };
+    var s = '<svg viewBox="0 0 ' + wpx + " " + hpx + '" class="g-svg" role="img" aria-label="Blood pressure chart, last ' + w + ' days">';
+    s += '<rect x="' + pl + '" y="' + Y(120) + '" width="' + (wpx-pl-pr) + '" height="' + (Y(80)-Y(120)) + '" fill="rgba(34,197,94,.10)"/>';
+    [60,80,100,120,140].forEach(function(v){
+      s += '<line x1="' + pl + '" y1="' + Y(v) + '" x2="' + (wpx-pr) + '" y2="' + Y(v) +
+        '" stroke="rgba(149,177,199,' + (v===120||v===80 ? ".6" : ".20") + ')" stroke-width="1"' +
+        (v===120||v===80 ? ' stroke-dasharray="6 5"' : "") + "/>" +
+        '<text x="' + (pl-7) + '" y="' + (Y(v)+4) + '" text-anchor="end" class="svg-lab">' + v + "</text>";
+    });
+    var line = function(key, color){
+      var pts = rows.map(function(r,i){ return X(i).toFixed(1) + "," + Y(r[key]).toFixed(1); }).join(" ");
+      var dots = w <= 30 ? rows.map(function(r,i){
+        return '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(r[key]).toFixed(1) + '" r="3.4" fill="' + color + '"><title>' +
+          fmtDs(r.when) + " " + r.label + " — " + r.sys + "/" + r.dia + ", pulse " + r.pulse + "</title></circle>";
+      }).join("") : "";
+      return '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="2.6" stroke-linejoin="round"/>' + dots;
+    };
+    s += line("sys", "#22c55e") + line("dia", "#38bdf8");
+    [0, Math.floor((rows.length-1)/2), rows.length-1].forEach(function(i){
+      s += '<text x="' + X(i) + '" y="' + (hpx-9) + '" text-anchor="middle" class="svg-lab">' + fmtDs(rows[i].when) + "</text>";
+    });
+    s += '<text x="' + (wpx-pr) + '" y="16" text-anchor="end" class="svg-note">SYS green · DIA sky · dashed 120 / 80</text></svg>';
+    return s;
+  }
+  function renderBP(){
+    var latest = bpReadings[bpReadings.length - 1];
+    var cat = bpCategory(latest.sys, latest.dia);
+    var whenTxt = fmtFull(latest.when) + " · " + latest.label.toLowerCase();
+    $("bp-latest").innerHTML = '<div class="bp-pills">' +
+      bpPill("bp-sys", "Latest SYS", latest.sys, "mmHg", whenTxt) +
+      bpPill("bp-dia", "Latest DIA", latest.dia, "mmHg", whenTxt) +
+      bpPill("bp-pulse", "Pulse", latest.pulse, "bpm", whenTxt) +
+      bpPill("bp-cat", "Category", cat[0], "", latest.sys + "/" + latest.dia + " mmHg") +
+      "</div>";
+    $("bp-chart-head").textContent = "Blood Pressure · last " + bpWin + " days";
+    $("bp-chart").innerHTML = bpChartSVG(bpWin, false);
+
+    var cur = bpWindow(bpWin);
+    var prevCut = today.getTime() - (2*bpWin - 1) * 86400000, curCut = today.getTime() - (bpWin - 1) * 86400000;
+    var prev = bpReadings.filter(function(r){ return r.when.getTime() >= prevCut && r.when.getTime() < curCut; });
+    var early = bpReadings.slice(0, Math.min(cur.length, bpReadings.length));
+    var avgOf = function(rows, key){ return rows.length ? Math.round(mean(rows.map(function(r){ return r[key]; }))) : "–"; };
+    var rangeOf = function(rows){
+      if (!rows.length) return "no readings";
+      return fmtDs(rows[0].when) + " – " + fmtDs(rows[rows.length-1].when);
+    };
+    $("bp-compare").innerHTML = '<div class="g-card"><div class="g-head">Averages · current, previous, earliest</div><div class="cmp-row">' +
+      bpPill("cmp-cur", "Current · " + bpWin + " days", avgOf(cur,"sys") + "/" + avgOf(cur,"dia"), "mmHg", rangeOf(cur) + " · pulse " + avgOf(cur,"pulse")) +
+      bpPill("cmp-prev", "Previous · " + bpWin + " days", avgOf(prev,"sys") + "/" + avgOf(prev,"dia"), "mmHg", rangeOf(prev) + " · pulse " + avgOf(prev,"pulse")) +
+      bpPill("cmp-early", "Earliest · " + bpWin + " days", avgOf(early,"sys") + "/" + avgOf(early,"dia"), "mmHg", rangeOf(early) + " · pulse " + avgOf(early,"pulse")) +
+      '</div><div class="bp-method">Change, current vs previous: <b>SYS ' +
+      (avgOf(cur,"sys") - avgOf(prev,"sys") > 0 ? "+" : "") + (avgOf(cur,"sys") - avgOf(prev,"sys")) +
+      " · DIA " + (avgOf(cur,"dia") - avgOf(prev,"dia") > 0 ? "+" : "") + (avgOf(cur,"dia") - avgOf(prev,"dia")) +
+      "</b> mmHg.</div></div>";
+
+    var recent = bpReadings.slice(-12).reverse();
+    $("bp-table").innerHTML = "<table><thead><tr><th>When</th><th>SYS</th><th>DIA</th><th>Pulse</th><th>Category</th></tr></thead><tbody>" +
+      recent.map(function(r){
+        var c = bpCategory(r.sys, r.dia);
+        return "<tr><td>" + fmtDs(r.when) + " · " + r.label + '</td><td class="num">' + r.sys + '</td><td class="num">' + r.dia +
+          '</td><td class="num">' + r.pulse + '</td><td><span class="cat-chip" style="background:' + c[1] + '">' + c[0] + "</span></td></tr>";
+      }).join("") + "</tbody></table>";
+  }
+  document.querySelectorAll("[data-bpwin]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll("[data-bpwin]").forEach(function(b){ b.classList.remove("active"); });
+      btn.classList.add("active");
+      bpWin = Number(btn.getAttribute("data-bpwin"));
+      renderBP();
+    });
+  });
+  var overlay = $("bp-overlay");
+  function openOverlay(){
+    $("bp-overlay-title").textContent = "Blood Pressure · last " + bpWin + " days";
+    $("bp-overlay-chart").innerHTML = bpChartSVG(bpWin, true);
+    overlay.classList.add("open");
+    $("bp-overlay-close").focus();
+  }
+  function closeOverlay(){ overlay.classList.remove("open"); $("bp-chart-btn").focus(); }
+  $("bp-chart-btn").addEventListener("click", openOverlay);
+  $("bp-overlay-close").addEventListener("click", closeOverlay);
+  overlay.addEventListener("click", function(e){ if (e.target === overlay) closeOverlay(); });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && overlay.classList.contains("open")) closeOverlay();
+  });
+
+  /* ---------- section tabs ---------- */
+  function showView(which){
+    var isBP = which === "bp";
+    $("view-glucose").hidden = isBP;
+    $("view-bp").hidden = !isBP;
+    $("tab-glucose").classList.toggle("active", !isBP);
+    $("tab-bp").classList.toggle("active", isBP);
+    $("tab-glucose").setAttribute("aria-pressed", String(!isBP));
+    $("tab-bp").setAttribute("aria-pressed", String(isBP));
+    document.querySelector("h1").textContent = isBP ? "Blood Pressure" : "Glucose";
+    document.querySelector(".sub").textContent = isBP
+      ? "Morning and evening readings — latest SYS, DIA and pulse, period averages, a tap-to-enlarge chart, and the recent readings table."
+      : "Full CGM analysis — time in range, daily pattern (AGP), day explorer with insulin and meal markers, and an hour-by-day heatmap.";
+    if (location.hash !== "#" + which) history.replaceState(null, "", "#" + which);
+    window.scrollTo(0, 0);
+  }
+  $("tab-glucose").addEventListener("click", function(){ showView("glucose"); });
+  $("tab-bp").addEventListener("click", function(){ showView("bp"); });
+  renderBP();
+  if (location.hash === "#bp") showView("bp");
+
+  renderWindow();
+  renderDay();
+  renderHeat();
+})();
+</script>
+</body>
+</html>
