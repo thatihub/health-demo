@@ -107,6 +107,28 @@
   .overlay-title{font-family:"Plus Jakarta Sans",sans-serif;font-size:20px;font-weight:800;color:var(--strong)}
   .overlay-close{min-height:44px;min-width:44px;border-radius:999px;border:1px solid var(--line);
     background:rgba(255,255,255,.06);color:var(--ink);font-size:18px;cursor:pointer;flex:none}
+  .subhead{font-family:"Plus Jakarta Sans",sans-serif;font-size:16px;font-weight:800;color:var(--strong);margin:20px 0 10px}
+  .subhead:first-of-type{margin-top:4px}
+  .timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .tl-step{border-radius:16px;padding:14px;color:#0b1220;min-width:0}
+  .tl-when{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+  .tl-title{font-family:"Plus Jakarta Sans",sans-serif;font-size:20px;font-weight:800;line-height:1.2;margin:3px 0 6px}
+  .tl-note{font-size:13px;font-weight:600;line-height:1.45;opacity:.82}
+  .marker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .marker-delta{font-size:13px;font-weight:800;margin-top:2px}
+  .dose-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .dose-tabs button{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:#cfe3f5;font:inherit;font-weight:800;cursor:pointer}
+  .dose-tabs button.active{background:#7fe3b2;border-color:#7fe3b2;color:#04121c}
+  .dose-tabs button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+  .dose-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .dose-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .dose-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px;font-weight:600;margin-top:10px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .swatch{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .rhythm-bar{cursor:pointer}
+  .rhythm-bar:focus{outline:2px solid #fff;outline-offset:1px}
   @media (max-width:760px){.bp-pills{grid-template-columns:repeat(2,1fr)}.cmp-row{grid-template-columns:1fr}
     th:nth-child(5),td:nth-child(5){display:none}}
   footer{color:var(--faint);font-size:13px;line-height:1.6;margin-top:20px}
@@ -119,6 +141,9 @@
     .hm-row,.hm-hours{grid-template-columns:44px repeat(24,1fr);gap:2px}
     .hm-cell{height:13px}
     .bar-row{grid-template-columns:88px 1fr 78px}
+    .timeline{grid-template-columns:1fr}
+    .marker-grid,.dose-summary,.dose-grid{grid-template-columns:repeat(2,1fr)}
+    .dose-grid-3{grid-template-columns:1fr}
     .svg-note{display:none}
   }
 </style>
@@ -126,7 +151,7 @@
 <body>
 <main class="wrap">
   <h1>Glucose</h1>
-  <p class="sub">Full CGM analysis — time in range, daily pattern (AGP), day explorer with insulin and meal markers, and an hour-by-day heatmap.</p>
+  <p class="sub">Full CGM analysis — time in range, daily pattern (AGP), the Mounjaro treatment timeline and dose eras, HbA1c trend, day explorer, and an hour-by-day heatmap.</p>
   <div class="demo-badge" role="note"><span class="dot"></span>DEMO · Sample data only — no sync, no refresh. The owner updates this page manually.</div>
 
   <nav class="nav-tabs" aria-label="Demo sections">
@@ -146,6 +171,24 @@
   <section id="g-tir" aria-label="Time in range"></section>
   <section id="g-agp" aria-label="Ambulatory glucose profile"></section>
   <section id="g-insights" aria-label="Insights"></section>
+  <section id="g-timeline" aria-label="Treatment timeline"></section>
+  <section id="g-markers" aria-label="Metabolic markers since baseline"></section>
+
+  <section class="g-card" aria-label="Explore by Mounjaro dose">
+    <div class="g-head">Explore by Mounjaro Dose</div>
+    <div class="dose-tabs" role="group" aria-label="Mounjaro dose era">
+      <button type="button" data-dose="overall" class="active" aria-pressed="true">Overall</button>
+      <button type="button" data-dose="d25" aria-pressed="false">2.5 mg</button>
+      <button type="button" data-dose="d5" aria-pressed="false">5 mg</button>
+      <button type="button" data-dose="d75" aria-pressed="false">7.5 mg</button>
+    </div>
+    <div id="dose-content"></div>
+    <div class="bp-method">Sample era averages, shown the way the real page groups readings by weekly Mounjaro dose. Illustrative only — not medical advice.</div>
+  </section>
+
+  <section id="g-a1c" aria-label="HbA1c trend"></section>
+  <section id="g-rhythm" aria-label="Daily dose rhythm, last 31 days"></section>
+  <section id="g-bp-moments" aria-label="Blood pressure moments"></section>
 
   <section class="g-card" aria-label="Day explorer">
     <div class="g-head">Day Explorer</div>
@@ -198,7 +241,7 @@
     </div>
   </div>
 
-  <footer>Sample readings generated for this demo — not anyone's real health data. In the real page this same layout is fed by a Dexcom export: window stats, time in range, AGP, day explorer and heatmap all recompute from the readings.</footer>
+  <footer>Sample readings generated for this demo — not anyone's real health data, doses, or lab results. In the real page this same layout is fed by a Dexcom export and the treatment log: window stats, time in range, AGP, Mounjaro dose eras, HbA1c trend, day explorer and heatmap all recompute from the records.</footer>
 </main>
 
 <script>
@@ -390,6 +433,211 @@
         pill("g-p-long","Long-acting", long.toFixed(1), "u/day", "background basal") +
         pill("g-p-total","Total", (fast+long).toFixed(1), "u/day", "from the sample log") +
       "</div></div>";
+  }
+
+  /* ---------- Mounjaro sections (sample data only) ---------- */
+  var doseEras = {
+    overall:{ label:"Overall", span:"Sample · 24 weeks, baseline to today", a1c:"8.4 → 6.4%", a1cNote:"−2.0 points since baseline",
+      avg:132, tir:71, humalog:"36 → 14", humalogNote:"u/day · −61% mealtime insulin",
+      weight:"204 → 186", bmi:"31.2 → 28.5", fat:"32.4 → 28.1%", waist:"42.0 → 38.5",
+      peaks:[["Fasting peak",138],["1 PM peak",172],["8 PM peak",164]], bp:[126,80,72] },
+    d25:{ label:"2.5 mg", span:"Sample · weeks 1–4 · starter dose", a1c:"8.4 → 7.9%", a1cNote:"first month on treatment",
+      avg:158, tir:58, humalog:"29", humalogNote:"u/day Humalog, era average",
+      weight:"204 → 199", bmi:"31.2 → 30.4", fat:"32.4 → 31.5%", waist:"42.0 → 41.2",
+      peaks:[["Fasting peak",152],["1 PM peak",188],["8 PM peak",182]], bp:[134,84,76] },
+    d5:{ label:"5 mg", span:"Sample · weeks 5–12 · first step up", a1c:"7.9 → 7.0%", a1cNote:"steady fall through the era",
+      avg:136, tir:72, humalog:"21", humalogNote:"u/day Humalog, era average",
+      weight:"199 → 191", bmi:"30.4 → 29.2", fat:"31.5 → 29.6%", waist:"41.2 → 39.6",
+      peaks:[["Fasting peak",128],["1 PM peak",168],["8 PM peak",160]], bp:[126,80,72] },
+    d75:{ label:"7.5 mg", span:"Sample · weeks 13–24 · current dose", a1c:"7.0 → 6.4%", a1cNote:"below the 7% mark in this sample",
+      avg:118, tir:84, humalog:"14", humalogNote:"u/day Humalog, era average",
+      weight:"191 → 186", bmi:"29.2 → 28.5", fat:"29.6 → 28.1%", waist:"39.6 → 38.5",
+      peaks:[["Fasting peak",108],["1 PM peak",142],["8 PM peak",136]], bp:[118,74,68] }
+  };
+  var curDose = "overall";
+  function dosePill(cls, tag, val, unit, meta){
+    return '<div class="bp-pill ' + cls + '"><div class="bp-pill-tag">' + tag + '</div><div class="bp-pill-value">' +
+      val + (unit ? ' <span class="bp-pill-unit">' + unit + "</span>" : "") +
+      '</div><div class="bp-pill-meta">' + meta + "</div></div>";
+  }
+  function renderDose(){
+    var e = doseEras[curDose];
+    var peakRows = e.peaks.map(function(p){
+      var color = p[1] <= 140 ? "#22c55e" : p[1] <= 180 ? "#84cc16" : "#f0506e";
+      return '<div class="bar-row"><span>' + p[0] + '</span><div class="bar-track"><div class="bar-fill" style="width:' +
+        Math.min(100, p[1] / 2.2) + '%;background:' + color + '"></div></div><span class="bar-val">' + p[1] + " mg/dL</span></div>";
+    }).join("");
+    $("dose-content").innerHTML =
+      '<div class="bp-method" style="margin:0 0 12px"><b>' + e.label + "</b> · " + e.span + "</div>" +
+      '<div class="dose-summary">' +
+        dosePill("g-p-gmi","HbA1c", e.a1c, "", e.a1cNote) +
+        dosePill("g-p-avg","Average glucose", e.avg, "mg/dL", "era average") +
+        dosePill("g-p-tir","Time in range", e.tir + "%", "", "70–180 mg/dL") +
+        dosePill("g-p-fast","Humalog · mealtime", e.humalog, "u/day", e.humalogNote) +
+      "</div>" +
+      '<div class="subhead">Body Composition</div><div class="dose-grid">' +
+        dosePill("cmp-cur","Weight", e.weight, "lb", "start → end of era") +
+        dosePill("cmp-prev","BMI", e.bmi, "", "start → end of era") +
+        dosePill("g-p-wear","Body fat", e.fat, "", "start → end of era") +
+        dosePill("cmp-early","Waist", e.waist, "in", "start → end of era") +
+      "</div>" +
+      '<div class="subhead">Daily Glucose Peak Windows</div>' + peakRows +
+      '<div class="bp-method">Typical high point in each window — fasting on waking, around 1 PM after lunch, and around 8 PM after dinner.</div>' +
+      '<div class="subhead">Blood Pressure in This Era</div><div class="dose-grid-3">' +
+        dosePill("bp-sys","SYS average", e.bp[0], "mmHg", e.label + " era") +
+        dosePill("bp-dia","DIA average", e.bp[1], "mmHg", e.label + " era") +
+        dosePill("bp-pulse","Pulse average", e.bp[2], "bpm", e.label + " era") +
+      "</div>";
+    document.querySelectorAll("[data-dose]").forEach(function(b){
+      var on = b.getAttribute("data-dose") === curDose;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
+  document.querySelectorAll("[data-dose]").forEach(function(btn){
+    btn.addEventListener("click", function(){ curDose = btn.getAttribute("data-dose"); renderDose(); });
+  });
+
+  function renderTimeline(){
+    var steps = [
+      ["Baseline","Before Mounjaro","Sample starting point: HbA1c 8.4%, 36 u/day Humalog, weight 204 lb.","#ff9db0"],
+      ["Weeks 1–4","2.5 mg weekly","Starter dose. Appetite eases, fasting peak starts to come down.","#7dd3fc"],
+      ["Weeks 5–12","5 mg weekly","First step up. Mealtime insulin drops from 29 to 21 u/day.","#7fe3b2"],
+      ["Weeks 13–24","7.5 mg weekly","Current sample dose. Time in range reaches the mid-80s.","#c4b5fd"],
+      ["Today","Holding steady","Sample snapshot: HbA1c 6.4%, 14 u/day Humalog, weight 186 lb.","#ffb073"]
+    ];
+    $("g-timeline").innerHTML = '<div class="g-card"><div class="g-head">Treatment Timeline · Mounjaro</div><div class="timeline">' +
+      steps.map(function(s){
+        return '<div class="tl-step" style="background:' + s[3] + '"><div class="tl-when">' + s[0] +
+          '</div><div class="tl-title">' + s[1] + '</div><div class="tl-note">' + s[2] + "</div></div>";
+      }).join("") +
+      '</div><div class="bp-method">A sample journey from baseline through each weekly dose step — the real page builds this from the treatment log.</div></div>';
+  }
+
+  function renderMarkers(){
+    var markers = [
+      ["HbA1c","8.4 → 6.4%","−2.0 points","#c4b5fd"],
+      ["Fasting glucose","168 → 104","mg/dL · −64","#7dd3fc"],
+      ["Weight","204 → 186","lb · −18 lb","#7fe3b2"],
+      ["Waist","42.0 → 38.5","in · −3.5 in","#ffb073"],
+      ["Triglycerides","214 → 138","mg/dL · −76","#ff9db0"],
+      ["Blood pressure","138/86 → 118/74","mmHg","#7fe3b2"],
+      ["Humalog","36 → 14","u/day · −61%","#ffb073"],
+      ["Time in range","42 → 84%","70–180 mg/dL","#7dd3fc"]
+    ];
+    $("g-markers").innerHTML = '<div class="g-card"><div class="g-head">Metabolic Markers · since baseline</div><div class="marker-grid">' +
+      markers.map(function(m){
+        return '<div class="bp-pill" style="background:' + m[3] + '"><div class="bp-pill-tag">' + m[0] +
+          '</div><div class="bp-pill-value" style="font-size:clamp(20px,3.4vw,27px)">' + m[1] +
+          '</div><div class="marker-delta">' + m[2] + "</div></div>";
+      }).join("") +
+      '</div><div class="bp-method">Sample baseline-to-today changes across labs, body measures, insulin and glucose — illustrative numbers only.</div></div>';
+  }
+
+  function renderA1c(){
+    var pts = [[0,8.4],[1,7.9],[2,7.5],[3,7.0],[4,6.8],[5,6.5],[6,6.4]];
+    var wpx = 1000, hpx = 320, pl = 52, pr = 16, pt = 34, pb = 36, lo = 5.5, hi = 9.0;
+    var X = function(m){ return pl + (m / 6) * (wpx - pl - pr); };
+    var Y = function(v){ return pt + (1 - (v - lo) / (hi - lo)) * (hpx - pt - pb); };
+    var eras = [[0,1,"2.5 mg","rgba(56,189,248,.18)"],[1,3,"5 mg","rgba(34,197,94,.18)"],[3,6,"7.5 mg","rgba(196,181,253,.22)"]];
+    var s = '<svg viewBox="0 0 ' + wpx + " " + hpx + '" class="g-svg" role="img" aria-label="Sample HbA1c trend with Mounjaro dose era shading">';
+    eras.forEach(function(e){
+      s += '<rect x="' + X(e[0]) + '" y="' + pt + '" width="' + (X(e[1]) - X(e[0])) + '" height="' + (hpx - pt - pb) + '" fill="' + e[3] + '"/>' +
+        '<text x="' + ((X(e[0]) + X(e[1])) / 2) + '" y="20" text-anchor="middle" class="svg-lab" font-weight="700">' + e[2] + "</text>";
+    });
+    [6,7,8,9].forEach(function(v){
+      s += '<line x1="' + pl + '" y1="' + Y(v) + '" x2="' + (wpx - pr) + '" y2="' + Y(v) +
+        '" stroke="rgba(149,177,199,' + (v === 7 ? ".65" : ".20") + ')" stroke-width="1"' +
+        (v === 7 ? ' stroke-dasharray="7 5"' : "") + "/>" +
+        '<text x="' + (pl - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" class="svg-lab">' + v + "%</text>";
+    });
+    s += '<text x="' + (wpx - pr) + '" y="' + (Y(7) - 8) + '" text-anchor="end" class="svg-note">7% mark</text>';
+    s += '<polyline points="' + pts.map(function(p){ return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" ") +
+      '" fill="none" stroke="#7fe3b2" stroke-width="3.4" stroke-linejoin="round"/>';
+    pts.forEach(function(p){
+      s += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="6" fill="#0c1626" stroke="#7fe3b2" stroke-width="3">' +
+        "<title>Month " + p[0] + " — HbA1c " + p[1].toFixed(1) + "%</title></circle>" +
+        '<text x="' + X(p[0]) + '" y="' + (Y(p[1]) - 13) + '" text-anchor="middle" class="svg-lab" font-weight="700">' + p[1].toFixed(1) + "</text>" +
+        '<text x="' + X(p[0]) + '" y="' + (hpx - 10) + '" text-anchor="middle" class="svg-lab">' + (p[0] === 0 ? "Base" : "Mo " + p[0]) + "</text>";
+    });
+    s += "</svg>";
+    $("g-a1c").innerHTML = '<div class="g-card"><div class="g-head">HbA1c Trend · dose eras shaded</div>' + s +
+      '<div class="bp-method">Sample lab values every month, with the background shaded by weekly Mounjaro dose — sky for 2.5 mg, green for 5 mg, violet for 7.5 mg.</div></div>';
+  }
+
+  function renderRhythm(){
+    var recent = days.slice(-31);
+    var wpx = 1000, hpx = 320, pl = 44, pr = 10, pt = 30, pb = 36;
+    var totals = recent.map(function(d){ return d.ins.reduce(function(a,i){ return a + i[1]; }, 0); });
+    var max = Math.ceil(Math.max.apply(null, totals) / 10) * 10;
+    var bw = (wpx - pl - pr) / 31;
+    var Y = function(v){ return pt + (1 - v / max) * (hpx - pt - pb); };
+    var colors = ["#38bdf8","#22c55e","#f0506e","#c4b5fd"];
+    var s = '<svg viewBox="0 0 ' + wpx + " " + hpx + '" class="g-svg" role="img" aria-label="Daily insulin dose rhythm, last 31 days">';
+    [0, max / 2, max].forEach(function(v){
+      s += '<line x1="' + pl + '" y1="' + Y(v) + '" x2="' + (wpx - pr) + '" y2="' + Y(v) + '" stroke="rgba(149,177,199,.22)"/>' +
+        '<text x="' + (pl - 7) + '" y="' + (Y(v) + 4) + '" text-anchor="end" class="svg-lab">' + v + "u</text>";
+    });
+    recent.forEach(function(d, i){
+      var x = pl + i * bw + 2, acc = 0;
+      d.ins.forEach(function(dose, k){
+        var y1 = Y(acc + dose[1]), y0 = Y(acc);
+        s += '<rect class="rhythm-bar" tabindex="0" x="' + x.toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + (bw - 4).toFixed(1) +
+          '" height="' + Math.max(1, y0 - y1).toFixed(1) + '" rx="2" fill="' + colors[Math.min(k, 3)] + '" data-rhythm="' +
+          fmtFull(d.date) + " — Humalog " + d.ins.slice(0,3).map(function(x2){ return x2[1]; }).join(" + ") +
+          " u, long-acting " + d.ins[3][1] + " u, total " + totals[i].toFixed(1) + ' u"><title>' + fmtDs(d.date) +
+          " — total " + totals[i].toFixed(1) + " u</title></rect>";
+        acc += dose[1];
+      });
+      if ((recent.length - 1 - i) % 7 === 0){
+        var cx = x + (bw - 4) / 2;
+        s += '<path d="M ' + cx + " 6 l 8 12 h -16 z\" fill=\"#7fe3b2\"><title>Mounjaro 7.5 mg weekly dose · " +
+          fmtDs(d.date) + "</title></path>";
+      }
+      if (i % 7 === 0 || i === 30)
+        s += '<text x="' + (x + bw / 2) + '" y="' + (hpx - 10) + '" text-anchor="middle" class="svg-lab">' + fmtDs(d.date) + "</text>";
+    });
+    s += "</svg>";
+    var fastAvg = recent.reduce(function(a,d){
+      return a + d.ins.slice(0,3).reduce(function(x,i){ return x + i[1]; }, 0);
+    }, 0) / 31;
+    $("g-rhythm").innerHTML = '<div class="g-card"><div class="g-head">Daily Dose Rhythm · last 31 days</div>' + s +
+      '<div class="readout" id="rhythm-readout" aria-live="polite">Tap a bar for that day. Average Humalog ' +
+      fastAvg.toFixed(1) + ' u/day in this sample month.</div>' +
+      '<div class="legend"><span><span class="swatch" style="background:#38bdf8"></span>Breakfast Humalog</span>' +
+      '<span><span class="swatch" style="background:#22c55e"></span>Lunch Humalog</span>' +
+      '<span><span class="swatch" style="background:#f0506e"></span>Dinner Humalog</span>' +
+      '<span><span class="swatch" style="background:#c4b5fd"></span>Long-acting, bedtime</span>' +
+      '<span><span class="swatch" style="background:#7fe3b2"></span>▼ Mounjaro weekly dose</span></div></div>';
+    $("g-rhythm").querySelectorAll("[data-rhythm]").forEach(function(el){
+      var show = function(){ $("rhythm-readout").textContent = el.getAttribute("data-rhythm"); };
+      el.addEventListener("click", show);
+      el.addEventListener("focus", show);
+    });
+  }
+
+  function renderBpMoments(){
+    var rows = [
+      ["Wake-up · fasting",118,74,68,"Before breakfast"],
+      ["After morning walk",112,70,82,"30-minute walk"],
+      ["Before lunch",121,76,71,"Midday check"],
+      ["1 PM · after lunch",124,78,74,"Peak-window check"],
+      ["Before dinner",119,75,70,"Evening check"],
+      ["8 PM · after dinner",122,77,72,"Peak-window check"],
+      ["Bedtime",116,72,66,"Last check of the day"]
+    ];
+    function chip(sys, dia){
+      if (sys >= 130 || dia >= 80) return '<span class="cat-chip" style="background:#ffb073">Stage 1</span>';
+      if (sys >= 120) return '<span class="cat-chip" style="background:#7dd3fc">Elevated</span>';
+      return '<span class="cat-chip" style="background:#7fe3b2">Normal</span>';
+    }
+    $("g-bp-moments").innerHTML = '<div class="g-card"><div class="g-head">Blood Pressure Moments · typical day</div>' +
+      "<table><thead><tr><th>Moment</th><th>SYS</th><th>DIA</th><th>Pulse</th><th>Category</th></tr></thead><tbody>" +
+      rows.map(function(r){
+        return "<tr><td>" + r[0] + '<div class="bp-method" style="margin:2px 0 0">' + r[4] + '</div></td><td class="num">' + r[1] +
+          '</td><td class="num">' + r[2] + '</td><td class="num">' + r[3] + "</td><td>" + chip(r[1], r[2]) + "</td></tr>";
+      }).join("") + "</tbody></table>" +
+      '<div class="bp-method">Sample averages for each moment of the day, lined up with the fasting, 1 PM and 8 PM glucose peak windows.</div></div>';
   }
 
   /* ---------- day explorer ---------- */
@@ -631,7 +879,7 @@
     document.querySelector("h1").textContent = isBP ? "Blood Pressure" : "Glucose";
     document.querySelector(".sub").textContent = isBP
       ? "Morning and evening readings — latest SYS, DIA and pulse, period averages, a tap-to-enlarge chart, and the recent readings table."
-      : "Full CGM analysis — time in range, daily pattern (AGP), day explorer with insulin and meal markers, and an hour-by-day heatmap.";
+      : "Full CGM analysis — time in range, daily pattern (AGP), the Mounjaro treatment timeline and dose eras, HbA1c trend, day explorer, and an hour-by-day heatmap.";
     if (location.hash !== "#" + which) history.replaceState(null, "", "#" + which);
     window.scrollTo(0, 0);
   }
@@ -641,6 +889,12 @@
   if (location.hash === "#bp") showView("bp");
 
   renderWindow();
+  renderTimeline();
+  renderMarkers();
+  renderDose();
+  renderA1c();
+  renderRhythm();
+  renderBpMoments();
   renderDay();
   renderHeat();
 })();
